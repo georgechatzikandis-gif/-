@@ -568,6 +568,17 @@
   @media (min-width:2200px){
     :root{--gutter:calc((100vw - 1440px) / 2);}
   }
+
+  /* ---- LANG SWITCHER ---- */
+  .lang-switcher{position:relative;display:flex;align-items:center;}
+  .lang-btn{background:none;border:1px solid var(--line);color:var(--steel);font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;padding:.38rem .65rem;cursor:pointer;transition:border-color .25s,color .25s;line-height:1;}
+  .lang-btn:hover{border-color:rgba(255,255,255,.4);color:var(--bone);}
+  .lang-dropdown{position:absolute;top:calc(100% + .5rem);right:0;background:var(--ink-soft);border:1px solid var(--line);display:none;flex-direction:column;min-width:56px;z-index:300;box-shadow:0 8px 24px rgba(0,0,0,.5);}
+  .lang-dropdown.open{display:flex;}
+  .lang-dropdown button{background:none;border:none;color:var(--steel);font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;padding:.5rem .9rem;cursor:pointer;text-align:center;transition:color .2s,background .2s;}
+  .lang-dropdown button:hover{color:var(--bone);background:rgba(255,255,255,.07);}
+  .lang-dropdown button.active{color:var(--bone);font-weight:700;}
+  @media(max-width:768px){.lang-switcher{margin-right:.4rem;}}
 </style>
 </head>
 <body>
@@ -628,9 +639,20 @@
     <a href="#visit">Επισκεφθείτε</a>
     <a href="#" class="nav-gate" data-open-gate>Επιλογές</a>
   </nav>
+  <div class="lang-switcher" id="langSwitcher">
+    <button class="lang-btn" id="langBtn" aria-label="Language">EL</button>
+    <div class="lang-dropdown" id="langDropdown">
+      <button data-lang="el" class="active">EL</button>
+      <button data-lang="en">EN</button>
+      <button data-lang="de">DE</button>
+      <button data-lang="fr">FR</button>
+      <button data-lang="es">ES</button>
+      <button data-lang="tr">TR</button>
+    </div>
+  </div>
   <a href="tel:+302241020963" class="header-call">
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5h3l2 5-2 1a11 11 0 005 5l1-2 5 2v3a2 2 0 01-2 2c-9 0-16-7-16-16a2 2 0 012-2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-    Καλέστε
+    <span class="call-label">Καλέστε</span>
   </a>
   <button class="burger" id="burger" aria-label="Μενού" aria-expanded="false"><span></span><span></span><span></span></button>
 </header>
@@ -1369,6 +1391,284 @@
   /* ---------- YEAR ---------- */
   var yr = document.getElementById('year');
   if(yr) yr.textContent = new Date().getFullYear();
+
+  /* ---------- LANGUAGE SWITCHER ---------- */
+  var LANGS = {
+    el:{
+      gate_title:'Πώς θα θέλατε να ψωνίσετε;',
+      gate_retail:'Λιανική',gate_retail_sub:'Για τον καταναλωτή',
+      gate_delivery:'Ντελίβερι',gate_delivery_sub:'Παράδοση στον χώρο σας',
+      gate_wholesale:'Χονδρική',gate_wholesale_sub:'Για επαγγελματίες',
+      skip:'Μετάβαση στο περιεχόμενο',
+      nav_about:'Ιστορία',nav_cuts:'Επιλεγμένα',nav_visit:'Επισκεφθείτε',nav_options:'Επιλογές',nav_call:'Καλέστε',
+      hero_tag:'Γνωρίζοντας τη διατροφική αξία του καλού κρέατος για το καθημερινό σας τραπέζι, προσφέρουμε λύσεις και προτάσεις για όλους εσάς που ψάχνετε πάντα το καλύτερο.',
+      hero_cta_call:'Καλέστε για παραγγελία',hero_cta_cuts:'Δείτε τα κρέατα',hero_cta_map:'Δείτε στον χάρτη',hero_cta_review:'Αφήστε κριτική',
+      hero_scroll:'Μετακινηθείτε',
+      about_eyebrow:'Η ιστορία μας',about_title:'Για εμάς, ο κάθε πελάτης είναι ένας πραγματικός φίλος.',
+      about_text:'Για μας, ο κάθε πελάτης ξεχωριστά είναι ένας πραγματικός φίλος. Όχι γιατί ξαναέρχεται στο μαγαζί μας, αλλά γιατί μας έχει εμπιστοσύνη!',
+      stat_year:'Έτος Έναρξης',stat_gen:'Γενιές',stat_whole:'Ολόκληρο Ζώο',
+      cuts_eyebrow:'Ο πάγκος μας',cuts_title:'Επιλεγμένα κρέατα',
+      cat_all:'Όλα',cat_chicken:'Κοτόπουλα',cat_pork:'Χοιρινά',cat_beef:'Μοσχαρίσια',cat_lamb:'Αρνίσια',cat_deli:'Αλλαντικά',
+      review_title:'Μείνατε ευχαριστημένοι; Αφήστε μας μια κριτική',review_btn:'Κριτική στο Google',
+      quote_text:'Από γενιά σε γενιά, τα τελευταία 50 χρόνια το κρεοπωλείο Καλούδης βρίσκεται δίπλα στους Ροδίτες προσφέροντας φρέσκα Ελληνικά κρέατα της καλύτερης ποιότητας.',
+      visit_eyebrow:'Βρείτε μας',visit_title:'Επισκεφθείτε το κατάστημα',
+      visit_address_label:'Διεύθυνση',visit_address:'Κρεοπωλείο Καλούδης Βασίλης-Νίκος<br>Καναδά, Ρόδος',
+      visit_phone_label:'Τηλέφωνο',visit_phone_note:'22410-20963<br>Καλέστε εκ των προτέρων για παραγγελίες κατά παραγγελία &amp; αιτήματα ολόκληρου ζώου.',
+      visit_directions:'Οδηγίες πρόσβασης',visit_review:'Αφήστε κριτική',
+      hours_title:'Ωράριο',
+      days:['Κυριακή','Δευτέρα','Τρίτη','Τετάρτη','Πέμπτη','Παρασκευή','Σάββατο'],
+      closed:'Κλειστά',open_now:'Ανοιχτά τώρα',closed_now:'Κλειστά τώρα',checking:'Έλεγχος…',
+      footer_tagline:'Φρέσκα Ελληνικά κρέατα<br>στην Καναδά της Ρόδου.',
+      footer_nav:'Πλοήγηση',footer_contact:'Επικοινωνία',footer_hours:'Ωράριο',
+      footer_about:'Ιστορία',footer_cuts:'Επιλεγμένα Κρέατα',footer_visit:'Επισκεφθείτε μας',
+      mobile_cuts:'Επιλεγμένα Κρέατα',mobile_visit:'Επισκεφθείτε μας',
+      mobile_options:'Επιλογές (Λιανική / Χονδρική)',mobile_call:'Καλέστε για παραγγελία'
+    },
+    en:{
+      gate_title:'How would you like to shop?',
+      gate_retail:'Retail',gate_retail_sub:'For the consumer',
+      gate_delivery:'Delivery',gate_delivery_sub:'Delivered to your location',
+      gate_wholesale:'Wholesale',gate_wholesale_sub:'For professionals',
+      skip:'Skip to content',
+      nav_about:'History',nav_cuts:'Products',nav_visit:'Visit',nav_options:'Options',nav_call:'Call',
+      hero_tag:'Knowing the nutritional value of quality meat for your daily table, we offer solutions and suggestions for all who always seek the best.',
+      hero_cta_call:'Call to order',hero_cta_cuts:'View meats',hero_cta_map:'View on map',hero_cta_review:'Leave a review',
+      hero_scroll:'Scroll',
+      about_eyebrow:'Our Story',about_title:'For us, every customer is a true friend.',
+      about_text:'For us, each customer individually is a true friend. Not because they come back to our shop, but because they trust us!',
+      stat_year:'Founded',stat_gen:'Generations',stat_whole:'Whole Animal',
+      cuts_eyebrow:'Our Counter',cuts_title:'Selected Meats',
+      cat_all:'All',cat_chicken:'Poultry',cat_pork:'Pork',cat_beef:'Beef',cat_lamb:'Lamb',cat_deli:'Deli',
+      review_title:'Satisfied? Leave us a review',review_btn:'Review on Google',
+      quote_text:'From generation to generation, for the last 50 years the Kaloudis butcher shop has stood beside the people of Rhodes, offering fresh Greek meats of the highest quality.',
+      visit_eyebrow:'Find Us',visit_title:'Visit the shop',
+      visit_address_label:'Address',visit_address:'Kaloudis Butcher — Vasilis-Nikos<br>Kanada, Rhodes',
+      visit_phone_label:'Phone',visit_phone_note:'22410-20963<br>Call ahead for custom orders &amp; whole animal requests.',
+      visit_directions:'Get Directions',visit_review:'Leave a review',
+      hours_title:'Hours',
+      days:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
+      closed:'Closed',open_now:'Open now',closed_now:'Closed now',checking:'Checking…',
+      footer_tagline:'Fresh Greek meats<br>in Kanada, Rhodes.',
+      footer_nav:'Navigation',footer_contact:'Contact',footer_hours:'Hours',
+      footer_about:'History',footer_cuts:'Selected Meats',footer_visit:'Visit Us',
+      mobile_cuts:'Selected Meats',mobile_visit:'Visit Us',
+      mobile_options:'Options (Retail / Wholesale)',mobile_call:'Call to order'
+    },
+    de:{
+      gate_title:'Wie möchten Sie einkaufen?',
+      gate_retail:'Einzelhandel',gate_retail_sub:'Für den Verbraucher',
+      gate_delivery:'Lieferung',gate_delivery_sub:'Lieferung zu Ihnen',
+      gate_wholesale:'Großhandel',gate_wholesale_sub:'Für Fachleute',
+      skip:'Zum Inhalt springen',
+      nav_about:'Geschichte',nav_cuts:'Produkte',nav_visit:'Besuchen',nav_options:'Optionen',nav_call:'Anrufen',
+      hero_tag:'In Kenntnis des Nährwerts von gutem Fleisch für Ihren täglichen Tisch bieten wir Lösungen und Vorschläge für alle, die immer das Beste suchen.',
+      hero_cta_call:'Jetzt anrufen',hero_cta_cuts:'Fleisch ansehen',hero_cta_map:'Auf Karte anzeigen',hero_cta_review:'Bewertung hinterlassen',
+      hero_scroll:'Scrollen',
+      about_eyebrow:'Unsere Geschichte',about_title:'Für uns ist jeder Kunde ein echter Freund.',
+      about_text:'Für uns ist jeder einzelne Kunde ein echter Freund. Nicht weil er zurückkommt, sondern weil er uns vertraut!',
+      stat_year:'Gründungsjahr',stat_gen:'Generationen',stat_whole:'Ganzes Tier',
+      cuts_eyebrow:'Unsere Theke',cuts_title:'Ausgewählte Fleischsorten',
+      cat_all:'Alle',cat_chicken:'Geflügel',cat_pork:'Schwein',cat_beef:'Rind',cat_lamb:'Lamm',cat_deli:'Wurstwaren',
+      review_title:'Zufrieden? Hinterlassen Sie eine Bewertung',review_btn:'Bei Google bewerten',
+      quote_text:'Von Generation zu Generation — seit 50 Jahren steht die Metzgerei Kaloudis an der Seite der Rhodier und bietet frisches griechisches Fleisch höchster Qualität.',
+      visit_eyebrow:'Finden Sie uns',visit_title:'Besuchen Sie uns',
+      visit_address_label:'Adresse',visit_address:'Metzgerei Kaloudis — Vasilis-Nikos<br>Kanada, Rhodos',
+      visit_phone_label:'Telefon',visit_phone_note:'22410-20963<br>Rufen Sie im Voraus für Sonderbestellungen &amp; Ganztier-Anfragen an.',
+      visit_directions:'Wegbeschreibung',visit_review:'Bewertung hinterlassen',
+      hours_title:'Öffnungszeiten',
+      days:['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'],
+      closed:'Geschlossen',open_now:'Jetzt geöffnet',closed_now:'Jetzt geschlossen',checking:'Prüfen…',
+      footer_tagline:'Frisches griechisches Fleisch<br>in Kanada, Rhodos.',
+      footer_nav:'Navigation',footer_contact:'Kontakt',footer_hours:'Öffnungszeiten',
+      footer_about:'Geschichte',footer_cuts:'Ausgewählte Fleischsorten',footer_visit:'Besuchen Sie uns',
+      mobile_cuts:'Ausgewählte Fleischsorten',mobile_visit:'Besuchen Sie uns',
+      mobile_options:'Optionen (Einzel / Groß)',mobile_call:'Jetzt anrufen'
+    },
+    fr:{
+      gate_title:'Comment souhaitez-vous faire vos achats ?',
+      gate_retail:'Vente au détail',gate_retail_sub:'Pour le consommateur',
+      gate_delivery:'Livraison',gate_delivery_sub:'Livraison à votre domicile',
+      gate_wholesale:'Vente en gros',gate_wholesale_sub:'Pour les professionnels',
+      skip:'Aller au contenu',
+      nav_about:'Histoire',nav_cuts:'Produits',nav_visit:'Visiter',nav_options:'Options',nav_call:'Appeler',
+      hero_tag:'Conscients de la valeur nutritionnelle de la bonne viande pour votre table quotidienne, nous offrons des solutions et des suggestions pour tous ceux qui recherchent toujours le meilleur.',
+      hero_cta_call:'Appelez pour commander',hero_cta_cuts:'Voir les viandes',hero_cta_map:'Voir sur la carte',hero_cta_review:'Laisser un avis',
+      hero_scroll:'Défiler',
+      about_eyebrow:'Notre histoire',about_title:'Pour nous, chaque client est un véritable ami.',
+      about_text:'Pour nous, chaque client individuellement est un véritable ami. Non pas parce qu\'il revient dans notre magasin, mais parce qu\'il nous fait confiance !',
+      stat_year:'Année de fondation',stat_gen:'Générations',stat_whole:'Animal entier',
+      cuts_eyebrow:'Notre comptoir',cuts_title:'Viandes sélectionnées',
+      cat_all:'Tout',cat_chicken:'Volaille',cat_pork:'Porc',cat_beef:'Bœuf',cat_lamb:'Agneau',cat_deli:'Charcuterie',
+      review_title:'Satisfait ? Laissez-nous un avis',review_btn:'Avis sur Google',
+      quote_text:'De génération en génération, depuis 50 ans la boucherie Kaloudis est aux côtés des Rhodiens en offrant de la viande grecque fraîche de la meilleure qualité.',
+      visit_eyebrow:'Trouvez-nous',visit_title:'Visitez la boutique',
+      visit_address_label:'Adresse',visit_address:'Boucherie Kaloudis — Vasilis-Nikos<br>Kanada, Rhodes',
+      visit_phone_label:'Téléphone',visit_phone_note:'22410-20963<br>Appelez à l\'avance pour les commandes spéciales &amp; animaux entiers.',
+      visit_directions:'Itinéraire',visit_review:'Laisser un avis',
+      hours_title:'Horaires',
+      days:['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'],
+      closed:'Fermé',open_now:'Ouvert maintenant',closed_now:'Fermé maintenant',checking:'Vérification…',
+      footer_tagline:'Viandes grecques fraîches<br>à Kanada, Rhodes.',
+      footer_nav:'Navigation',footer_contact:'Contact',footer_hours:'Horaires',
+      footer_about:'Histoire',footer_cuts:'Viandes sélectionnées',footer_visit:'Visitez-nous',
+      mobile_cuts:'Viandes sélectionnées',mobile_visit:'Visitez-nous',
+      mobile_options:'Options (Détail / Gros)',mobile_call:'Appelez pour commander'
+    },
+    es:{
+      gate_title:'¿Cómo le gustaría comprar?',
+      gate_retail:'Venta al por menor',gate_retail_sub:'Para el consumidor',
+      gate_delivery:'Entrega a domicilio',gate_delivery_sub:'Entregado en su ubicación',
+      gate_wholesale:'Venta al por mayor',gate_wholesale_sub:'Para profesionales',
+      skip:'Saltar al contenido',
+      nav_about:'Historia',nav_cuts:'Productos',nav_visit:'Visitar',nav_options:'Opciones',nav_call:'Llamar',
+      hero_tag:'Conociendo el valor nutritivo de la buena carne para su mesa diaria, ofrecemos soluciones y sugerencias para todos los que siempre buscan lo mejor.',
+      hero_cta_call:'Llame para pedir',hero_cta_cuts:'Ver carnes',hero_cta_map:'Ver en el mapa',hero_cta_review:'Dejar una reseña',
+      hero_scroll:'Desplazar',
+      about_eyebrow:'Nuestra historia',about_title:'Para nosotros, cada cliente es un verdadero amigo.',
+      about_text:'Para nosotros, cada cliente individualmente es un verdadero amigo. ¡No porque vuelva a nuestra tienda, sino porque confía en nosotros!',
+      stat_year:'Año de fundación',stat_gen:'Generaciones',stat_whole:'Animal entero',
+      cuts_eyebrow:'Nuestro mostrador',cuts_title:'Carnes seleccionadas',
+      cat_all:'Todo',cat_chicken:'Aves',cat_pork:'Cerdo',cat_beef:'Ternera',cat_lamb:'Cordero',cat_deli:'Embutidos',
+      review_title:'¿Satisfecho? Déjenos una reseña',review_btn:'Reseña en Google',
+      quote_text:'De generación en generación, durante los últimos 50 años la carnicería Kaloudis ha estado junto a los rodios ofreciendo carne griega fresca de la mejor calidad.',
+      visit_eyebrow:'Encuéntrenos',visit_title:'Visite la tienda',
+      visit_address_label:'Dirección',visit_address:'Carnicería Kaloudis — Vasilis-Nikos<br>Kanada, Rodas',
+      visit_phone_label:'Teléfono',visit_phone_note:'22410-20963<br>Llame con antelación para pedidos personalizados &amp; animales enteros.',
+      visit_directions:'Cómo llegar',visit_review:'Dejar una reseña',
+      hours_title:'Horario',
+      days:['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'],
+      closed:'Cerrado',open_now:'Abierto ahora',closed_now:'Cerrado ahora',checking:'Comprobando…',
+      footer_tagline:'Carnes griegas frescas<br>en Kanada, Rodas.',
+      footer_nav:'Navegación',footer_contact:'Contacto',footer_hours:'Horario',
+      footer_about:'Historia',footer_cuts:'Carnes seleccionadas',footer_visit:'Visítenos',
+      mobile_cuts:'Carnes seleccionadas',mobile_visit:'Visítenos',
+      mobile_options:'Opciones (Minorista / Mayorista)',mobile_call:'Llamar para pedir'
+    },
+    tr:{
+      gate_title:'Nasıl alışveriş yapmak istersiniz?',
+      gate_retail:'Perakende',gate_retail_sub:'Tüketici için',
+      gate_delivery:'Teslimat',gate_delivery_sub:'Adresinize teslimat',
+      gate_wholesale:'Toptan',gate_wholesale_sub:'Profesyoneller için',
+      skip:'İçeriğe geç',
+      nav_about:'Hikayemiz',nav_cuts:'Ürünler',nav_visit:'Ziyaret',nav_options:'Seçenekler',nav_call:'Ara',
+      hero_tag:'Günlük sofranız için iyi etin besin değerini bilerek, her zaman en iyisini arayanlar için çözümler ve öneriler sunuyoruz.',
+      hero_cta_call:'Sipariş için ara',hero_cta_cuts:'Etleri gör',hero_cta_map:'Haritada gör',hero_cta_review:'Yorum yaz',
+      hero_scroll:'Kaydır',
+      about_eyebrow:'Hikayemiz',about_title:'Bizim için her müşteri gerçek bir dosttur.',
+      about_text:'Bizim için her müşteri ayrı ayrı gerçek bir dosttur. Mağazamıza geri geldiği için değil, bize güvendiği için!',
+      stat_year:'Kuruluş Yılı',stat_gen:'Nesil',stat_whole:'Bütün Hayvan',
+      cuts_eyebrow:'Tezgahımız',cuts_title:'Seçilmiş Etler',
+      cat_all:'Tümü',cat_chicken:'Tavuk',cat_pork:'Domuz',cat_beef:'Dana',cat_lamb:'Kuzu',cat_deli:'Şarküteri',
+      review_title:'Memnun kaldınız mı? Yorum bırakın',review_btn:'Google\'da yorum',
+      quote_text:'Nesilden nesile, son 50 yıldır Kaloudis kasabı en kaliteli taze Yunan etlerini sunarak Rodos halkının yanında yer almaktadır.',
+      visit_eyebrow:'Bizi Bulun',visit_title:'Dükkanı ziyaret edin',
+      visit_address_label:'Adres',visit_address:'Kaloudis Kasabı — Vasilis-Nikos<br>Kanada, Rodos',
+      visit_phone_label:'Telefon',visit_phone_note:'22410-20963<br>Özel siparişler &amp; bütün hayvan talepleri için önceden arayın.',
+      visit_directions:'Yol tarifi',visit_review:'Yorum yaz',
+      hours_title:'Çalışma Saatleri',
+      days:['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'],
+      closed:'Kapalı',open_now:'Şu an açık',closed_now:'Şu an kapalı',checking:'Kontrol ediliyor…',
+      footer_tagline:'Kanada, Rodos\'ta<br>taze Yunan etleri.',
+      footer_nav:'Navigasyon',footer_contact:'İletişim',footer_hours:'Çalışma Saatleri',
+      footer_about:'Hikayemiz',footer_cuts:'Seçilmiş Etler',footer_visit:'Bizi Ziyaret Edin',
+      mobile_cuts:'Seçilmiş Etler',mobile_visit:'Bizi Ziyaret Edin',
+      mobile_options:'Seçenekler (Perakende / Toptan)',mobile_call:'Sipariş için ara'
+    }
+  };
+
+  function applyLang(lang){
+    var t = LANGS[lang]||LANGS['el'];
+    var d = document;
+    function txt(sel,v){var el=d.querySelector(sel);if(el)el.textContent=v;}
+    function htm(sel,v){var el=d.querySelector(sel);if(el)el.innerHTML=v;}
+    function txts(sel,arr){var els=d.querySelectorAll(sel);arr.forEach(function(v,i){if(els[i])els[i].textContent=v;});}
+    // Gate
+    txt('.gate-title',t.gate_title);
+    var gcL=d.querySelectorAll('.gc-label'),gcS=d.querySelectorAll('.gc-sub');
+    ['retail','delivery','wholesale'].forEach(function(k,i){if(gcL[i])gcL[i].textContent=t['gate_'+k];if(gcS[i])gcS[i].textContent=t['gate_'+k+'_sub'];});
+    // Skip & nav
+    txt('.skip-link',t.skip);
+    txt('.nav a[href="#about"]',t.nav_about);
+    txt('.nav a[href="#cuts"]',t.nav_cuts);
+    txt('.nav a[href="#visit"]',t.nav_visit);
+    txt('.nav .nav-gate',t.nav_options);
+    txt('.call-label',t.nav_call);
+    // Mobile menu
+    txt('.mobile-menu a[href="#about"]',t.nav_about);
+    txt('.mobile-menu a[href="#cuts"]',t.mobile_cuts);
+    txt('.mobile-menu a[href="#visit"]',t.mobile_visit);
+    txt('.mobile-menu a[data-open-gate]',t.mobile_options);
+    txt('.mobile-menu a[href="tel:+302241020963"]',t.mobile_call);
+    // Hero
+    txt('.hero-tag',t.hero_tag);
+    var hBtns=d.querySelectorAll('.hero-cta .btn span');
+    if(hBtns[0])hBtns[0].textContent=t.hero_cta_call;
+    if(hBtns[1])hBtns[1].textContent=t.hero_cta_cuts;
+    if(hBtns[2])hBtns[2].textContent=t.hero_cta_map;
+    if(hBtns[3])hBtns[3].textContent=t.hero_cta_review;
+    txt('.scroll-cue span',t.hero_scroll);
+    // About
+    txt('#about .eyebrow',t.about_eyebrow);
+    txt('#about h2',t.about_title);
+    txt('#about .about-copy > p:not(.eyebrow)',t.about_text);
+    txts('.stat-label',[t.stat_year,t.stat_gen,t.stat_whole]);
+    // Cuts
+    txt('#cuts .eyebrow',t.cuts_eyebrow);
+    txt('#cuts .section-head h2',t.cuts_title);
+    var catKeys=['cat_all','cat_chicken','cat_pork','cat_beef','cat_lamb','cat_deli'];
+    d.querySelectorAll('.cuts-tab').forEach(function(tab,i){
+      var cs=tab.querySelector('.c');tab.textContent=t[catKeys[i]]||tab.textContent;if(cs)tab.appendChild(cs);
+    });
+    // Review CTA
+    txt('.review-cta h3',t.review_title);
+    txt('.review-cta .btn span',t.review_btn);
+    // Quote
+    txt('.quote blockquote',t.quote_text);
+    // Visit
+    txt('#visit .eyebrow',t.visit_eyebrow);
+    txt('#visit .reveal h2',t.visit_title);
+    var vd=d.querySelectorAll('.visit-detail');
+    if(vd[0]){vd[0].querySelector('h4').textContent=t.visit_address_label;vd[0].querySelector('p').innerHTML=t.visit_address;}
+    if(vd[1]){vd[1].querySelector('h4').textContent=t.visit_phone_label;vd[1].querySelector('p').innerHTML=t.visit_phone_note;}
+    var vBtns=d.querySelectorAll('#visit .hero-cta .btn span');
+    if(vBtns[0])vBtns[0].textContent=t.visit_directions;
+    if(vBtns[2])vBtns[2].textContent=t.visit_review;
+    // Hours card
+    txt('.hours-head h4',t.hours_title);
+    var sch={1:[420,1230],2:[420,1230],3:[420,1020],4:[420,1230],5:[420,1230],6:[420,1080]};
+    var now2=new Date(),day2=now2.getDay(),mins2=now2.getHours()*60+now2.getMinutes();
+    var isOpen2=sch[day2]&&mins2>=sch[day2][0]&&mins2<sch[day2][1];
+    txt('#statusText',isOpen2?t.open_now:t.closed_now);
+    for(var di=0;di<7;di++){var li2=d.querySelector('.hours-list li[data-day="'+di+'"]');if(li2){li2.querySelector('.hday').textContent=t.days[di];if(di===0)li2.querySelector('.htime').textContent=t.closed;}}
+    // Footer
+    htm('.footer-tagline',t.footer_tagline);
+    txts('.footer-heading',[t.footer_nav,t.footer_contact,t.footer_hours]);
+    txt('.footer-links a[href="#about"]',t.footer_about);
+    txt('.footer-links a[href="#cuts"]',t.footer_cuts);
+    txt('.footer-links a[href="#visit"]',t.footer_visit);
+    var fh=d.querySelectorAll('footer .footer-hours li span:first-child');
+    [1,2,3,4,5,6,0].forEach(function(di,i){if(fh[i])fh[i].textContent=t.days[di];});
+    var fhCl=d.querySelector('footer .footer-hours li:last-child span:last-child');
+    if(fhCl)fhCl.textContent=t.closed;
+    // Lang btn & dropdown state
+    var lb=d.getElementById('langBtn');if(lb)lb.textContent=lang.toUpperCase();
+    d.querySelectorAll('.lang-dropdown button[data-lang]').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-lang')===lang);});
+    document.documentElement.lang=lang;
+    try{localStorage.setItem('kaloudis_lang',lang);}catch(e){}
+  }
+
+  (function(){
+    var btn=document.getElementById('langBtn');
+    var dd=document.getElementById('langDropdown');
+    if(!btn||!dd) return;
+    btn.addEventListener('click',function(e){e.stopPropagation();dd.classList.toggle('open');});
+    document.addEventListener('click',function(){dd.classList.remove('open');});
+    dd.querySelectorAll('button[data-lang]').forEach(function(b){
+      b.addEventListener('click',function(){applyLang(b.getAttribute('data-lang'));dd.classList.remove('open');});
+    });
+    var saved;try{saved=localStorage.getItem('kaloudis_lang');}catch(e){}
+    if(saved&&LANGS[saved]&&saved!=='el') applyLang(saved);
+  })();
 
   /* ---------- SMOOTH ANCHOR (close menu) ---------- */
   [].slice.call(document.querySelectorAll('a[href^="#"]')).forEach(function(a){
